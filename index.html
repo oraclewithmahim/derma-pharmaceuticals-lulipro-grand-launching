@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#064b43">
+<title>Derma Pharmaceuticals Limited | Grand Launching</title>
+<style>
+:root{--green:#087b60;--deep:#063f3b;--gold:#c9a85b;--cream:#fbfaf6;--ink:#243b35}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#f1f6f2,#fbf8ef);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{text-align:center;padding:28px 16px 18px}
+.brand{font-size:13px;letter-spacing:2px;font-weight:800;color:var(--green)}
+h1{font-size:clamp(25px,4vw,36px);color:var(--deep);margin:10px 0 7px}
+.sub{margin:0;color:#697a72;font-size:14px}
+main{width:min(1080px,94%);margin:12px auto 38px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(290px,.95fr);gap:22px;align-items:start}
+.panel{background:#fff;border:1px solid #e5ebe5;border-radius:20px;padding:20px;box-shadow:0 12px 32px #173f3010}
+h2{margin:0 0 16px;font-size:19px;color:var(--deep)}
+.preview{background:#f7f8f4;border-radius:15px;padding:12px;display:flex;align-items:center;justify-content:center}
+canvas{display:block;width:min(100%,560px);height:auto;touch-action:none}
+.upload{display:block;border:2px dashed #a7c8b9;border-radius:14px;background:#f7fbf8;padding:19px;text-align:center;color:var(--deep);font-weight:700;cursor:pointer}
+.upload input{display:none}
+.upload small{display:block;font-size:12px;color:#73847a;font-weight:400;margin-top:7px}
+.control{margin-top:20px}
+.controlhead{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:var(--green)}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}
+button{border:0;border-radius:12px;padding:13px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white;flex:1}
+.secondary{background:#edf3ef;color:var(--deep)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:12px;line-height:1.6;color:#748178;margin:15px 0 0}
+.status{min-height:20px;color:var(--green);font-size:13px;font-weight:700;margin-top:12px}
+footer{text-align:center;color:#78847d;font-size:12px;padding:0 15px 26px}
+@media(max-width:760px){main{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">DERMA PHARMACEUTICALS LIMITED</div>
+ <h1>Grand Launching</h1>
+ <p class="sub">Create your Lulipro Cream campaign profile picture</p>
+</header>
+<main>
+ <section class="panel">
+  <h2>Profile picture preview</h2>
+  <div class="preview"><canvas id="canvas" width="1024" height="1024"></canvas></div>
+  <p class="note">You can drag your photo inside the circular area to adjust its position. Use the zoom slider for a closer or wider view.</p>
+ </section>
+ <section class="panel">
+  <h2>Add your photo</h2>
+  <label class="upload">
+   <span>＋ Choose your photo</span>
+   <small>JPG, PNG or WEBP · Photo stays on your device</small>
+   <input id="file" type="file" accept="image/*">
+  </label>
+  <div class="control">
+   <div class="controlhead"><label for="zoom">Photo zoom</label><output id="zoomValue">100%</output></div>
+   <input id="zoom" type="range" min="0.5" max="2.5" step="0.01" value="1">
+  </div>
+  <div class="buttons">
+   <button class="secondary" id="reset" disabled>Reset position</button>
+   <button class="secondary" id="remove" disabled>Remove photo</button>
+  </div>
+  <div class="buttons"><button class="primary" id="download" disabled>Download PNG</button></div>
+  <div class="status" id="status" role="status">Choose a photo to get started.</div>
+  <p class="note">Privacy: Your photo is processed locally in this browser. This webpage does not upload or store your photo on a server.</p>
+ </section>
+</main>
+<footer>Derma Pharmaceuticals Limited · Your Prayers, Our Success</footer>
+<script>
+(()=>{
+ const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+ const file=document.getElementById('file'),zoom=document.getElementById('zoom'),zoomValue=document.getElementById('zoomValue');
+ const download=document.getElementById('download'),reset=document.getElementById('reset'),remove=document.getElementById('remove'),status=document.getElementById('status');
+ const frame=new Image();frame.src='frame.png';
+ let photo=null,scale=1,base=1,dx=0,dy=0,drag=false,lastX=0,lastY=0;
+ const cx=512,cy=383,radius=140;
+ function draw(){
+  ctx.clearRect(0,0,1024,1024);ctx.fillStyle='#fff';ctx.fillRect(0,0,1024,1024);
+  if(photo){
+   ctx.save();ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.clip();
+   const s=base*scale,dw=photo.width*s,dh=photo.height*s;
+   ctx.drawImage(photo,cx-dw/2+dx,cy-dh/2+dy,dw,dh);ctx.restore();
+  }else{
+   ctx.save();ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fillStyle='#edf2ee';ctx.fill();
+   ctx.fillStyle='#62776c';ctx.textAlign='center';ctx.font='bold 22px Arial';ctx.fillText('UPLOAD YOUR PHOTO',cx,cy+7);ctx.restore();
+  }
+  if(frame.complete&&frame.naturalWidth)ctx.drawImage(frame,0,0,1024,1024);
+ }
+ function fit(){base=Math.max(radius*2/photo.width,radius*2/photo.height);scale=1;dx=0;dy=0;zoom.value='1';zoomValue.textContent='100%';}
+ file.addEventListener('change',()=>{
+  const f=file.files&&file.files[0];if(!f)return;
+  if(!f.type.startsWith('image/')){status.textContent='Please choose an image file.';return;}
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{photo=img;fit();URL.revokeObjectURL(url);download.disabled=reset.disabled=remove.disabled=false;status.textContent='Photo added. Adjust it and download your PNG.';draw();};
+  img.onerror=()=>{URL.revokeObjectURL(url);status.textContent='Could not open this image. Please try another one.';};
+  img.src=url;
+ });
+ zoom.addEventListener('input',()=>{scale=Number(zoom.value);zoomValue.textContent=Math.round(scale*100)+'%';draw();});
+ reset.addEventListener('click',()=>{if(photo){fit();draw();}});
+ remove.addEventListener('click',()=>{photo=null;file.value='';download.disabled=reset.disabled=remove.disabled=true;status.textContent='Photo removed. Choose another photo.';draw();});
+ download.addEventListener('click',()=>{if(!photo)return;const a=document.createElement('a');a.download='Derma-Lulipro-Grand-Launching.png';a.href=canvas.toDataURL('image/png');a.click();status.textContent='Your profile picture is ready!';});
+ function pos(e){const b=canvas.getBoundingClientRect();return{x:(e.clientX-b.left)*canvas.width/b.width,y:(e.clientY-b.top)*canvas.height/b.height};}
+ canvas.addEventListener('pointerdown',e=>{if(!photo)return;drag=true;canvas.setPointerCapture(e.pointerId);const p=pos(e);lastX=p.x;lastY=p.y;});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);dx+=p.x-lastX;dy+=p.y-lastY;lastX=p.x;lastY=p.y;draw();});
+ canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+ frame.onload=draw;frame.onerror=()=>status.textContent='Frame image could not load. Keep frame.png beside index.html.';
+ draw();
+})();
+</script>
+</body>
+</html>
